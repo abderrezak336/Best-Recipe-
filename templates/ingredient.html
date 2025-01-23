@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Ingredient{% endblock %}
+
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles2.css') }}"
+    />
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<section id="RecipeTitle" class="mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <img  class="img-fluid rounded-3" src="{{ ingredient_info['image'] }}" width="500px" height="500px">
+            </div>
+            <div class="col">
+                <h2 class="recipeHero fw-bold mb-4">{{ ingredient_info['title'] }}</h2>
+                <ul>
+                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/check.png') }}" width="50" height="50"> Preparation Minutes: {{ ingredient_info['preparationMinutes'] }}</li>
+                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/kitchen.png') }}" width="50" height="50"> Cooking Minutes: {{ ingredient_info['cookingMinutes'] }}</li>
+                    {% if ingredient_info['vegan']%}
+                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/vegan.png') }}" width="50" height="50"> Vegan: Yes</li>
+                    {% else %}
+                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/vegan.png') }}" width="50" height="50"> Vegan: No</li>
+                    {% endif%}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<section id="ExplainDish" class="rounded-5">
+    <div class="px-4 py-5 my-5 text-center">
+    <img class="d-block mx-auto mb-4" src="{{ url_for('static', filename='assets/instructions.png') }}" alt="" width="72" height="72">
+    <div class="col-lg-6 mx-auto">
+      <p class="lead mb-4 explainp">{{ ingredient_info['instructions'] | safe }}</p>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+<section id="IngredientTable">
+  <div class="container">
+    <div class="row">
+      <h2 class="fw-bold display-5 mb-5 border-bottom">Ingredient Table</h2>
+      <div class="col">
+          <table class="table">
+          <thead class="table-hover">
+             <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Detail</th>
+              <th scope="col">Consistency</th>
+              <th scope="col">Measures</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in ingredient_info['extendedIngredients'] %}
+            <tr>
+              <td>{{ item['name'] }}</td>
+              <td>{{ item['original'] }}</td>
+              <td>{{ item['consistency'] }}</td>
+              <td>
+                  <table class="table">
+                      <thead>
+                      <tr>
+                          <th scope="col">Metric</th>
+                          <th scope="col">Us</th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                      <tr>
+                          <td>{{ item['measures']['metric']['amount'] }} {{ item['measures']['metric']['unitShort'] }}</td>
+                          <td>{{ item['measures']['us']['amount'] }} {{ item['measures']['us']['unitShort'] }}</td>
+                      </tr>
+
+                      </tbody>
+                  </table>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="Summary">
+    <div class="container">
+        <h2 class="fw-bold display-5 mb-5 border-bottom">Summary</h2>
+        <div class="row">
+            <div class="col">
+                <p>{{ ingredient_info['summary'] | safe }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+{% endblock %}

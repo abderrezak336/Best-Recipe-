@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Add Meal{% endblock %}
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles2.css') }}"
+    />
+
+{% endblock %}
+
+
+{% block content %}
+
+<section id="Register">
+     <div class="container mt-5 divform">
+        <h2 class="mb-4 registerh">Generate a meal plan with three meals per day (breakfast, lunch, and dinner)</h2>
+        <form class="theform needs-validation" method="POST" action="/generate_meal">
+           <div class="mb-3">
+                <label  class="form-label">Plan Name:</label>
+                <input type="text" class="form-control custom-input"  placeholder="ex Healthy Week" name="name">
+            </div>
+            <div class="mb-3">
+              <label  class="form-label">Time:</label>
+              <select class="form-select" name="time" aria-label="Default select example">
+                <option value="day">Day</option>
+                <option value="week">Week</option>
+              </select>
+            </div>
+            <div class="mb-3">
+                <label for="calory" class="form-label">Calories</label>
+                <input type="number" class="form-control custom-input" id="calory" placeholder="ex: 1000" name="calories">
+            </div>
+            <div class="mb-3">
+              <label  class="form-label">Diet:</label>
+              <select class="form-select" name="diet" aria-label="Default select example">
+                <option value="Gluten Free">Gluten Free</option>
+                <option value="Ketogenic">Ketogenic</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Lacto-Vegetarian">Lacto-Vegetarian</option>
+                <option value="Ovo-Vegetarian">Ovo-Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Pescetarian">Pescetarian</option>
+                <option value="Paleo">Paleo</option>
+                <option value="Primal">Primal</option>
+                <option value="Low FODMAP">Low FODMAP</option>
+                <option value="Whole30">Whole30</option>
+              </select>
+            </div>
+            <div class="mb-3">
+                <label for="exc" class="form-label">Exclude</label>
+                <input type="text" class="form-control custom-input" id="exc" placeholder="ex: shellfish, olives.." name="exclude">
+            </div>
+
+            <button type="submit" class="btn btn-custom" name="submit">Generate</button>
+        </form>
+    </div>
+</section>
+
+
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+
+{% endblock %}
+
+
+{% block content %}
+
+<section id="Heros">
+    <div class="px-4 py-5 my-5 text-center">
+    <div class="col-lg-6 mx-auto">
+      <h1 id="thehero" class="fw-bold mb-4">Explore, Cook, and Savor the Flavors of the World! 🍴 Find Your Next Favorite Recipe Today!</h1>
+
+      <form class="mt-5" method="post" action="/">
+        <div class="form-group">
+                <input type="search" class="form-control custom-input" placeholder="Search..." aria-label="Search" name="search">
+            </div>
+      </form>
+    </div>
+  </div>
+
+</section>
+
+
+
+ <section id="Subhero">
+     <div class="container">
+         <div class="row">
+             <div class="col">
+                 <img src="{{ url_for('static', filename='assets/as1.png') }}" width="400" height="400">
+             </div>
+             <div class="col" style="margin-top: 150px; margin-right: 50px">
+                 <h2 class="fw-bold display-5"> World Cuisine Inspired</h2>
+                 <h3>Global Plate, Explore Recipes</h3>
+                 <h3>from Every Corner of the Globe.</h3>
+             </div>
+
+         </div>
+         <div class="row mt-3">
+             <div class="col" style="margin-top: 150px; margin-right: 50px">
+                 <h2 class="fw-bold display-5"> Healthy Eating</h2>
+                 <h3>Clean & Tasty, Healthy Recipes That</h3>
+                 <h3>Don’t Compromise on Flavor.</h3>
+             </div>
+             <div class="col">
+                 <img src="{{ url_for('static', filename='assets/as2.png') }}" width="400" height="400">
+             </div>
+
+         </div>
+
+     </div>
+ </section>
+
+
+<section id="Features">
+    <div class="container">
+         <h2 class="fw-bold display-5 mb-5 border-bottom">Features</h2>
+        <div class="row">
+            <div class="col">
+                <img src="{{ url_for('static', filename='assets/nutrition-plan.png') }}" width="176" height="176">
+                <h2>Meal Planning</h2>
+                <ul>
+                    <li>Meal Plan Week, Day</li>
+                    <li>Shopping List </li>
+                </ul>
+            </div>
+            <div class="col">
+                <img src="{{ url_for('static', filename='assets/menu.png') }}" width="176" height="176">
+                <h2>Ingredients</h2>
+                <ul>
+                    <li>Search Ingredients</li>
+                    <li>Equipment list</li>
+                </ul>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <img src="{{ url_for('static', filename='assets/natural.png') }}" width="176" height="176">
+                <h2>Menu Items</h2>
+                <ul>
+                    <li>+115000 Menu Items</li>
+                </ul>
+            </div>
+            <div class="col">
+                <img src="{{ url_for('static', filename='assets/tray.png') }}" width="176" height="176">
+                <h2>Restaurants</h2>
+                <ul>
+                    <li>+1000 Restaurants</li>
+                    <li>Cuisine</li>
+                    <li>Budget</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

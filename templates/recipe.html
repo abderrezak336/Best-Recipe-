@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Recipes{% endblock %}
+
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles2.css') }}"
+    />
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<section id="Result" class="mt-5">
+    <div class="container">
+        <div class="row">
+            {% for rec in all_recipe %}
+            <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
+                <a href="{{ url_for('show_recipe', recipe_id=rec['id']) }}">
+                <div class="card" style="width: 18rem;">
+                  <img src="{{ rec['image'] }}" class="card-img-top" alt="image of recipe" width="300" height="300">
+                  <div class="card-body">
+                    <p class="card-text">{{ rec['title'] }}</p>
+                  </div>
+                </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+
+{% endblock %}

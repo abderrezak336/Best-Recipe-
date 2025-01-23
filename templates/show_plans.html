@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My MealPlans{% endblock %}
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles2.css') }}"
+    />
+
+{% endblock %}
+
+
+{% block content %}
+
+<p>{{ meal_plan_data }}</p>
+
+{% endblock %}

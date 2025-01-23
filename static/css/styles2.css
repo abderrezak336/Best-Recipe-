@@ -1,0 +1,106 @@
+#spanLogo {
+  font-family: "Playball", serif;
+  font-weight: 400;
+  font-style: normal;
+  color: #E44A52;
+
+}
+
+.nav-link, h2 {
+  font-family: "Playfair Display", serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.navbar-nav {
+    text-align: center;
+
+}
+
+
+
+/* CSS to set the background image */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh; /* Makes sure it takes up the full viewport height */
+            background-color: #F8F8F8;
+        }
+#thehero, h3, p {
+
+  font-family: "Roboto", serif;
+  font-weight: 300;
+  font-style: normal;
+  color: #353539
+}
+
+#Subhero {
+    margin-top: 500px;
+
+}
+
+#Features, #IngredientTable, #ExplainDish, #Summary {
+    margin-top: 100px
+}
+
+
+#Footer {
+    background-color: #E44A52;
+    margin-top: 100px;
+
+}
+
+ul {
+    list-style-type: none;
+    padding: 0; /* Optional: Removes default padding */
+    margin: 0;
+
+}
+
+.nav-item, .pi {
+    color: #F8F8F8;
+
+}
+
+#ExplainDish {
+    background-color: #E44A52;
+
+}
+
+.btn-custom {
+            background-color: #E44A52;
+            color: white;
+        }
+
+.btn-custom:hover {
+    background-color: #C43F46;
+    color: white;
+}
+
+
+.registerh {
+    color: #E44A52;
+}
+
+
+.custom-input:focus {
+  border-color: #E44A52; /* Same border color on focus */
+  box-shadow: 0 0 5px rgba(228, 74, 82, 0.5); /* Subtle shadow effect on focus */
+}
+
+/* Flash Message Styling */
+.flash {
+  color: #ee6f57;
+  text-align: center;
+}
+
+
+
+
+
+
+
+
+
+
+

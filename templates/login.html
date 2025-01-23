@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles2.css') }}"
+    />
+
+{% endblock %}
+
+{% block content %}
+
+
+<section id="Login">
+     <div class="container mt-5 divform">
+        <h2 class="mb-4 registerh">Login.</h2>
+         {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <p class="flash">{{message}}</p>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <form class="theform needs-validation" method="POST" action="/login">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control custom-input" id="email" placeholder="Enter your email" name="email">
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control custom-input" id="password" placeholder="Enter your password" name="password">
+            </div>
+            <button type="submit" class="btn btn-custom" name="submit">Submit</button>
+        </form>
+    </div>
+</section>
+
+
+
+{% endblock %}
