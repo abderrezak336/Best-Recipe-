@@ -39,6 +39,7 @@ class Plan(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     name = db.Column(db.String, nullable=True)
+    diet_name = db.Column(db.String, nullable=True)
     plan_data = db.Column(db.Text, nullable=False)
 
     plan_back = relationship("User", back_populates='user_back')
@@ -133,21 +134,31 @@ def logout():
 
 @app.route("/generate_meal", methods=["POST", "GET"])
 def generate_meal():
-    if request.method == "POST":
-        data = request.form
-        result = db.get_or_404(User, current_user.id)
-        generate_data = food.generate_meal_plan(result.app_username,
-                                                result.hash_password,
-                                                data["time"], data["calories"],
-                                                data['diet'], data["exclude"])
+    if not current_user.is_authenticated:
+        return redirect(url_for("register"))
+    else:
+        if request.method == "POST":
+            data = request.form
+            result = db.get_or_404(User, current_user.id)
+            generate_data = food.generate_meal_plan(result.app_username,
+                                                    result.hash_password,
+                                                    data["time"], data["calories"],
+                                                    data['diet'], data["exclude"])
 
-        new_plan = Plan(plan_back=current_user, name=data["name"], plan_data=str(generate_data))
-        db.session.add(new_plan)
-        db.session.commit()
-        return render_template("show_plans.html", meal_plan_data=generate_data)
+            new_plan = Plan(plan_back=current_user, name=data["name"], diet_name=data["diet"], plan_data=str(generate_data))
+            db.session.add(new_plan)
+            db.session.commit()
+            return render_template("show_plans.html", meal_plan_data=generate_data)
 
 
-    return render_template("add_meal.html")
+        return render_template("add_meal.html")
+
+
+@app.route("/show_plans")
+def show_plans():
+    pass
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
