@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My MealPlans{% endblock %}
+
+{% block styles %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles2.css') }}"
+    />
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<div class="container px-4 py-5" id="custom-cards">
+    <h2 class="mb-4 registerh border-bottom">{{ plan[0][0].name}}/{{ plan[0][0].diet_name }}</h2>
+    <div class="row">
+      {% for c in plan %}
+        <div class="col plan_col mb-5 pt-5 pb-5 rounded-4">
+
+        {% for p in c %}
+            <h3>{{ p.type }}</h3>
+            <a href="{{ url_for('show_recipe', recipe_id=p.recipe_id) }}">
+            <div class="card" style="width: 18rem;">
+              <img src="{{ p.image }}" class="card-img-top" alt="recipe food image">
+                  <p class="card-text">{{ p.title }}</p>
+              <div class="card-body">
+              </div>
+            </div>
+            </a>
+        {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+
+
+{% endblock %}

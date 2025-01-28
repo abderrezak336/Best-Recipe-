@@ -1,3 +1,4 @@
+from sqlalchemy import insert
 from sqlalchemy.orm import relationship
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, url_for
@@ -5,7 +6,7 @@ from flask import jsonify, render_template, request, redirect, flash
 from food import Food
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
-
+import json
 
 
 
@@ -18,6 +19,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///clients.db'
 db = SQLAlchemy()
 db.init_app(app)
 
+
+dish = ["Breakfast", "Lunch", "Dinner"]
 
 food = Food()
 
@@ -34,23 +37,46 @@ class User(UserMixin, db.Model):
 
     user_back = relationship("Plan", back_populates='plan_back')
 
+# Association table
+recipe_plan = db.Table('recipe_plan',
+    db.Column('plan_id', db.Integer, db.ForeignKey('plan.id'), primary_key=True),
+    db.Column('recipe_id', db.Integer, db.ForeignKey('recipe.id'), primary_key=True)
+)
+
 class Plan(db.Model):
     __tablename__ = "plan"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     name = db.Column(db.String, nullable=True)
     diet_name = db.Column(db.String, nullable=True)
-    plan_data = db.Column(db.Text, nullable=False)
 
     plan_back = relationship("User", back_populates='user_back')
+    plan_back2 = relationship("Recipe", secondary=recipe_plan, back_populates='recipe_back')
+
+
+class Recipe(db.Model):
+    __tablename__ = "recipe"
+    id = db.Column(db.Integer, primary_key=True)
+    recipe_id = db.Column(db.Integer, nullable=True)
+    type = db.Column(db.String(20), nullable=True)
+    image = db.Column(db.String(500))
+    title = db.Column(db.String(200))
+
+    recipe_back = relationship("Plan",secondary=recipe_plan, back_populates='plan_back2')
 
 
 
 with app.app_context():
     db.create_all()
 
+
+
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+
+
+
 
 
 
@@ -70,6 +96,11 @@ def show_recipe(recipe_id):
     return render_template("ingredient.html", ingredient_info=food.get_ingredient(recipe_id))
 
 
+
+def add_recipe_plan(plan_id, recipe_id):
+    stmt = insert(recipe_plan).values(plan_id=plan_id, recipe_id=recipe_id)
+    db.session.execute(stmt)
+    db.session.commit()
 
 
 @app.route('/register', methods=["GET", "POST"])
@@ -145,18 +176,65 @@ def generate_meal():
                                                     data["time"], data["calories"],
                                                     data['diet'], data["exclude"])
 
-            new_plan = Plan(plan_back=current_user, name=data["name"], diet_name=data["diet"], plan_data=str(generate_data))
+            new_plan = Plan(plan_back=current_user, name=data["name"], diet_name=data["diet"])
             db.session.add(new_plan)
             db.session.commit()
-            return render_template("show_plans.html", meal_plan_data=generate_data)
+            if "week" in str(generate_data):
+                for day in generate_data["week"]:
+                    for index, f in enumerate(day["meals"]):
+                        recipe_data = food.get_ingredient(int(f["id"]))
+                        new_recipe = Recipe(recipe_id=f["id"], type=dish[index], title=recipe_data["title"], image=recipe_data["image"])
+                        db.session.add(new_recipe)
+                        db.session.commit()
+                        add_recipe_plan(new_plan.id, new_recipe.id)
+            else:
+                for index, f in enumerate(generate_data["meals"]):
+                    recipe_data = food.get_ingredient(int(f["id"]))
+                    new_recipe = Recipe(recipe_id=f["id"], type=dish[index], title=recipe_data["title"], image=recipe_data["image"])
+                    db.session.add(new_recipe)
+                    db.session.commit()
+                    add_recipe_plan(new_plan.id, new_recipe.id)
+            return render_template("index.html")
 
 
         return render_template("add_meal.html")
 
 
 @app.route("/show_plans")
+@login_required
 def show_plans():
-    pass
+    user_plans = db.session.execute(db.select(Plan).where(Plan.user_id == current_user.id)).scalars()
+    return render_template("show_plans.html", plans=user_plans)
+
+
+
+@app.route("/show_plan/<int:plan_id>", methods=["GET", "POST"])
+@login_required
+def show_plan(plan_id):
+    result = (
+        db.session.query(
+            Plan.id,
+            Plan.name,
+            Plan.diet_name,
+            recipe_plan.c.recipe_id,
+            Recipe.recipe_id.label('recipe_recipe_id'),
+            Recipe.type,
+            Recipe.title,
+            Recipe.image
+        )
+        .join(recipe_plan, Plan.id == recipe_plan.c.plan_id)  # Join plan and recipe_plan
+        .join(Recipe, Recipe.id == recipe_plan.c.recipe_id)  # Join recipe_plan and recipe
+        .filter(Plan.user_id == plan_id)  # Filter for user_id = 1
+        .all()
+    )
+    # Process the result if needed
+    all_plans = []
+    for i in range(len(result) // 3):
+        all_plans.append([row for row in result])
+    return render_template("show_plan.html", plan=all_plans)
+
+
+
 
 
 
