@@ -19,15 +19,44 @@
 
 
 
-<div class="container px-4 py-5" id="custom-cards">
+<div class="container px-4 py-5">
     <h2 class="mb-4 registerh border-bottom">My Meal-Planning List</h2>
     <div class="row row-cols-1 row-cols-lg-3 align-items-stretch g-4 py-5">
         {% for c in plans%}
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h1 class="modal-title fs-5 registerh" id="exampleModalLabel">Delete Meal-Plan</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                Are you certain you want to delete your meal-plan?
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="{{ url_for('delete_plan', plan_id=c.id) }}" class="btn btn-danger">Delete</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
         <div class="col">
             <a href="{{ url_for('show_plan', plan_id=c.id) }}">
-            <div class="card card-cover h-100 overflow-hidden text-bg-dark rounded-4 shadow-lg" style="background-image: url('../static/assets/plan-photo.jpg');">
+            <div class="card card-cover h-100 overflow-hidden text-bg-dark rounded-4 shadow-lg" style="background-image: url('../static/assets/plan-photo.jpg'); background-size: 100% auto;">
               <div class="d-flex flex-column h-100 p-5 pb-3 text-white text-shadow-1">
                 <h3 class="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold">{{ c.name }}/{{ c.diet_name }}</h3>
+                  <ul class="d-flex list-unstyled mt-auto">
+              <li class="me-auto">
+                <a  type="btn" class="position-absolute top-0 end-0 p-3" style="z-index: 1;" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                <img src="{{ url_for('static', filename='assets/delete.png') }}" width="32" height="32">
+                </a>
+              </li>
+            </ul>
               </div>
             </div>
             </a>
@@ -35,6 +64,13 @@
         {% endfor %}
     </div>
   </div>
+
+
+
+
+
+
+
 
 
 

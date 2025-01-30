@@ -1,7 +1,7 @@
 from sqlalchemy import insert
 from sqlalchemy.orm import relationship
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask import Flask, url_for
+from flask import Flask, url_for, abort
 from flask import jsonify, render_template, request, redirect, flash
 from food import Food
 from flask_sqlalchemy import SQLAlchemy
@@ -66,8 +66,11 @@ class Recipe(db.Model):
 
 
 
-with app.app_context():
-    db.create_all()
+# with app.app_context():
+#     db.create_all()
+
+
+
 
 
 
@@ -180,7 +183,7 @@ def generate_meal():
             db.session.add(new_plan)
             db.session.commit()
             if "week" in str(generate_data):
-                for day in generate_data["week"]:
+                for day_name, day in generate_data["week"].items():
                     for index, f in enumerate(day["meals"]):
                         recipe_data = food.get_ingredient(int(f["id"]))
                         new_recipe = Recipe(recipe_id=f["id"], type=dish[index], title=recipe_data["title"], image=recipe_data["image"])
@@ -211,6 +214,7 @@ def show_plans():
 @app.route("/show_plan/<int:plan_id>", methods=["GET", "POST"])
 @login_required
 def show_plan(plan_id):
+    # Ensure the plan belongs to the current user
     result = (
         db.session.query(
             Plan.id,
@@ -224,17 +228,26 @@ def show_plan(plan_id):
         )
         .join(recipe_plan, Plan.id == recipe_plan.c.plan_id)  # Join plan and recipe_plan
         .join(Recipe, Recipe.id == recipe_plan.c.recipe_id)  # Join recipe_plan and recipe
-        .filter(Plan.user_id == plan_id)  # Filter for user_id = 1
+        .filter(Plan.id == plan_id, Plan.user_id == current_user.id)  # Filter for the specific plan_id and user_id
         .all()
     )
+
+    # If no result is found, the plan either doesn't exist or doesn't belong to the user
+    if not result:
+        abort(404)  # Return a 404 error if the plan is not found or doesn't belong to the user
+
     # Process the result if needed
-    all_plans = []
-    for i in range(len(result) // 3):
-        all_plans.append([row for row in result])
+    all_plans = [result[i:i + 3] for i in range(0, len(result), 3)]
+
     return render_template("show_plan.html", plan=all_plans)
 
 
-
+@app.route("/delete_plan/<int:plan_id>")
+def delete_plan(plan_id):
+    plan_to_delete = db.get_or_404(Plan, plan_id)
+    db.session.delete(plan_to_delete)
+    db.session.commit()
+    return redirect(url_for("show_plans"))
 
 
 
