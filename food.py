@@ -33,8 +33,11 @@ class Food:
     def generate_meal_plan(self, username, the_hash, time, calories, diet, exclude):
         paramters = {"apiKey": self.api_key, "username": username,
                      "hash": the_hash, "timeFrame": time,
-                     'targetCalories': calories,
-                     "diet": diet, 'exclude': exclude}
+                     "diet": diet}
+        if calories != "":
+            paramters["calories"] = calories
+        elif exclude != "":
+            paramters["exclude"] = exclude
         response = requests.get(url=f"https://api.spoonacular.com/mealplanner/generate", headers=self.headers, params=paramters)
         return response.json()
 

@@ -18,22 +18,22 @@
         <form class="theform needs-validation" method="POST" action="/generate_meal">
            <div class="mb-3">
                 <label  class="form-label">Plan Name:</label>
-                <input type="text" class="form-control custom-input"  placeholder="ex Healthy Week" name="name">
+                <input type="text" class="form-control custom-input"  placeholder="ex Healthy Week" name="name" required>
             </div>
             <div class="mb-3">
               <label  class="form-label">Time:</label>
-              <select class="form-select" name="time" aria-label="Default select example">
+              <select class="form-select" name="time" aria-label="Default select example" required>
                 <option value="day">Day</option>
                 <option value="week">Week</option>
               </select>
             </div>
             <div class="mb-3">
-                <label for="calory" class="form-label">Calories</label>
+                <label for="calory" class="form-label">Calories:option</label>
                 <input type="number" class="form-control custom-input" id="calory" placeholder="ex: 1000" name="calories">
             </div>
             <div class="mb-3">
               <label  class="form-label">Diet:</label>
-              <select class="form-select" name="diet" aria-label="Default select example">
+              <select class="form-select" name="diet" aria-label="Default select example" required>
                 <option value="Gluten Free">Gluten Free</option>
                 <option value="Ketogenic">Ketogenic</option>
                 <option value="Vegetarian">Vegetarian</option>
@@ -48,7 +48,7 @@
               </select>
             </div>
             <div class="mb-3">
-                <label for="exc" class="form-label">Exclude</label>
+                <label for="exc" class="form-label">Exclude:option</label>
                 <input type="text" class="form-control custom-input" id="exc" placeholder="ex: shellfish, olives.." name="exclude">
             </div>
 

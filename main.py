@@ -6,7 +6,6 @@ from flask import jsonify, render_template, request, redirect, flash
 from food import Food
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
-import json
 
 
 
@@ -39,8 +38,8 @@ class User(UserMixin, db.Model):
 
 # Association table
 recipe_plan = db.Table('recipe_plan',
-    db.Column('plan_id', db.Integer, db.ForeignKey('plan.id'), primary_key=True),
-    db.Column('recipe_id', db.Integer, db.ForeignKey('recipe.id'), primary_key=True)
+    db.Column('plan_id', db.Integer, db.ForeignKey('plan.id', ondelete='CASCADE'), primary_key=True),
+    db.Column('recipe_id', db.Integer, db.ForeignKey('recipe.id', ondelete='CASCADE'), primary_key=True)
 )
 
 class Plan(db.Model):
@@ -66,8 +65,8 @@ class Recipe(db.Model):
 
 
 
-# with app.app_context():
-#     db.create_all()
+with app.app_context():
+    db.create_all()
 
 
 
@@ -96,6 +95,7 @@ def home():
 
 @app.route('/ingredient/<int:recipe_id>', methods=["GET", "POST"])
 def show_recipe(recipe_id):
+    print(recipe_id)
     return render_template("ingredient.html", ingredient_info=food.get_ingredient(recipe_id))
 
 
@@ -220,8 +220,7 @@ def show_plan(plan_id):
             Plan.id,
             Plan.name,
             Plan.diet_name,
-            recipe_plan.c.recipe_id,
-            Recipe.recipe_id.label('recipe_recipe_id'),
+            Recipe.recipe_id,
             Recipe.type,
             Recipe.title,
             Recipe.image

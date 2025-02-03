@@ -20,11 +20,11 @@
         <div class="col-lg-3 plan_col mb-5 pt-5 pb-5 me-5 rounded-4">
             <h3 class="fw-bold display-5 text-center day-header">Day {{ loop.index }}</h3>
             {% for p in c %}
-                <h3 class="day-header">{{ p.type }}</h3>
-                <a href="{{ url_for('show_recipe', recipe_id=p.recipe_id) }}">
+                <h3 class="day-header">{{ p[4] }}</h3>  <!-- Recipe.type -->
+                <a href="{{ url_for('show_recipe', recipe_id=p[3]) }}">
                 <div class="card" style="width: 100%;">
-                  <img src="{{ p.image }}" class="card-img-top" alt="recipe food image">
-                      <p class="card-text">{{ p.title }}</p>
+                  <img src="{{ p[6] }}" class="card-img-top" alt="recipe food image">  <!-- Recipe.image -->
+                      <p class="card-text">{{ p[5] }}</p>  <!-- Recipe.title -->
                   <div class="card-body">
                   </div>
                 </div>
