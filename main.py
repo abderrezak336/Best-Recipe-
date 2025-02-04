@@ -1,11 +1,13 @@
-from sqlalchemy import insert
+from sqlalchemy import insert, delete
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import random
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, url_for, abort
 from flask import jsonify, render_template, request, redirect, flash
 from food import Food
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
+import random
 
 
 
@@ -20,6 +22,8 @@ db.init_app(app)
 
 
 dish = ["Breakfast", "Lunch", "Dinner"]
+
+plans_name = ["plan-photo.jpg", "plan-photo2.jpg", "plan-photo3.jpg"]
 
 food = Food()
 
@@ -99,12 +103,10 @@ def show_recipe(recipe_id):
     return render_template("ingredient.html", ingredient_info=food.get_ingredient(recipe_id))
 
 
-
 def add_recipe_plan(plan_id, recipe_id):
     stmt = insert(recipe_plan).values(plan_id=plan_id, recipe_id=recipe_id)
     db.session.execute(stmt)
     db.session.commit()
-
 
 @app.route('/register', methods=["GET", "POST"])
 def register():
@@ -207,7 +209,7 @@ def generate_meal():
 @login_required
 def show_plans():
     user_plans = db.session.execute(db.select(Plan).where(Plan.user_id == current_user.id)).scalars()
-    return render_template("show_plans.html", plans=user_plans)
+    return render_template("show_plans.html", plans=user_plans, name=random.choice(plans_name))
 
 
 
@@ -243,9 +245,23 @@ def show_plan(plan_id):
 
 @app.route("/delete_plan/<int:plan_id>")
 def delete_plan(plan_id):
+    # Fetch the plan to delete
     plan_to_delete = db.get_or_404(Plan, plan_id)
+
+    # Step 1: Delete associated records from the recipe_plan table
+    db.session.execute(recipe_plan.delete().where(recipe_plan.c.plan_id == plan_id))
+
+    # Step 2: Delete associated recipes from the Recipe table
+    subquery = db.session.query(recipe_plan.c.recipe_id).filter(recipe_plan.c.plan_id == plan_id).subquery()
+    delete_query = delete(Recipe).where(Recipe.id.in_(subquery))
+    db.session.execute(delete_query)
+
+    # Step 3: Delete the plan
     db.session.delete(plan_to_delete)
+
+    # Commit the changes
     db.session.commit()
+
     return redirect(url_for("show_plans"))
 
 
