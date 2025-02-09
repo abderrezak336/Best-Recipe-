@@ -8,6 +8,8 @@ from food import Food
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
 import random
+from urllib.parse import unquote
+
 
 
 
@@ -39,6 +41,7 @@ class User(UserMixin, db.Model):
     app_username = db.Column(db.String(50))
 
     user_back = relationship("Plan", back_populates='plan_back')
+    user_back2 = relationship("Favorite", back_populates='favorite_back')
 
 # Association table
 recipe_plan = db.Table('recipe_plan',
@@ -68,21 +71,25 @@ class Recipe(db.Model):
     recipe_back = relationship("Plan",secondary=recipe_plan, back_populates='plan_back2')
 
 
+class Favorite(db.Model):
+    __tablename__ = "favorite"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    recipe_id = db.Column(db.Integer, nullable=False)
+    image = db.Column(db.String(500))
+    title = db.Column(db.String(200))
+
+
+    favorite_back = relationship("User", back_populates='user_back2')
+
 
 with app.app_context():
     db.create_all()
 
 
 
-
-
-
 login_manager = LoginManager()
 login_manager.init_app(app)
-
-
-
-
 
 
 
@@ -244,6 +251,7 @@ def show_plan(plan_id):
 
 
 @app.route("/delete_plan/<int:plan_id>")
+@login_required
 def delete_plan(plan_id):
     # Fetch the plan to delete
     plan_to_delete = db.get_or_404(Plan, plan_id)
@@ -263,6 +271,39 @@ def delete_plan(plan_id):
     db.session.commit()
 
     return redirect(url_for("show_plans"))
+
+@app.route("/add_to_favorite/<int:recipe_id>/<string:title>/<path:image>", methods=["POST", "GET"])
+@login_required
+def add_to_favorite(recipe_id, title, image):
+    image = unquote(image)  # Decode URL parameter
+    new_favorite = Favorite(user_id=current_user.id, recipe_id=recipe_id, image=image, title=title)
+    db.session.add(new_favorite)
+    db.session.commit()
+    return redirect(url_for("show_favorite"))
+
+
+@app.route("/show_favorite")
+@login_required
+def show_favorite():
+    result = db.session.execute(db.select(Favorite).where(Favorite.user_id == current_user.id)).scalars()
+    return render_template("add_to_favorite.html", user_favorites=result)
+
+
+@app.route("/delete_favorite_recipe/<int:recipe_id>")
+@login_required
+def delete_favorite_recipe(recipe_id):
+    try:
+        db.session.execute(Favorite.__table__.delete().where(Favorite.recipe_id == recipe_id))
+        db.session.commit()
+        flash("Recipe successfully removed from favorites", "success")  # Optional
+    except Exception as e:
+        db.session.rollback()
+        flash(f"Error deleting recipe: {e}", "danger")  # Optional
+    return redirect(url_for("show_favorite"))
+
+
+
+
 
 
 

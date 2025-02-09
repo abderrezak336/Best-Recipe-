@@ -1,3 +1,5 @@
+import os
+
 import requests
 
 
@@ -5,7 +7,7 @@ import requests
 
 class Food:
     def __init__(self):
-        self.api_key = "c7a684a7e79644fd8f398785a1f5aee7"
+        self.api_key = os.environ.get("FW_API_KEY")
         self.url = "https://api.spoonacular.com/recipes/complexSearch"
         self.headers = {"Content-Type": "application/json"}
         self.paramater = {
