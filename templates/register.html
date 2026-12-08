@@ -1,46 +1,56 @@
 {% extends "base.html" %}
-{% block title %}Register{% endblock %}
-
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
+{% block title %}Create an account{% endblock %}
 
 {% block content %}
 
+<section class="auth-wrap">
+    <div class="container" style="max-width: 980px">
+        <div class="auth-card row g-0">
+            <div class="col-md-6 art-side d-none d-md-flex">
+                <img src="{{ url_for('static', filename='assets/as2.png') }}" alt="">
+                <h2 class="h4 mt-4 mb-2">Eat well, every day</h2>
+                <ul class="check-list text-start mt-2">
+                    <li><i class="bi bi-check-circle-fill"></i> Personalised daily &amp; weekly meal plans</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Save your favorite recipes</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Comment and share tips</li>
+                </ul>
+            </div>
+            <div class="col-md-6 form-side">
+                <span class="eyebrow">Get started, it's free</span>
+                <h1 class="mb-2">Create your account</h1>
+                <p class="text-secondary mb-4">Register to begin meal planning and more.</p>
 
-<section id="Register">
-    <div class="container mt-5 divform">
-        <h2 class="mb-4 registerh">Register to begin meal planning and more.</h2>
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="flash">{{message}}</p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        <form class="theform needs-validation" method="POST" action="/register">
-            <div class="mb-3">
-                <label for="username" class="form-label">Username</label>
-                <input type="text" class="form-control custom-input" id="username" placeholder="Enter your username" name="username" required>
+                <form method="POST" action="/register" data-loading="Creating your account…">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-icon">
+                            <i class="bi bi-person"></i>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="e.g. chefmario" autocomplete="username" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <div class="input-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100 btn-lg" name="submit">Create account</button>
+                </form>
+
+                <p class="text-center text-secondary mt-4 mb-0">
+                    Already have an account? <a href="{{ url_for('login') }}" class="fw-semibold">Log in</a>
+                </p>
             </div>
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" class="form-control custom-input" id="email" placeholder="Enter your email" name="email" required>
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" class="form-control custom-input" id="password" placeholder="Enter your password" name="password" required>
-            </div>
-            <button type="submit" class="btn btn-custom" name="submit">Submit</button>
-        </form>
+        </div>
     </div>
 </section>
-
-
 
 {% endblock %}

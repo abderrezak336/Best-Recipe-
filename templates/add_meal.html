@@ -1,62 +1,86 @@
 {% extends 'base.html' %}
-{% block title %}Add Meal{% endblock %}
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
-
+{% block title %}Meal Planner{% endblock %}
 
 {% block content %}
 
-<section id="Register">
-     <div class="container mt-5 divform">
-        <h2 class="mb-4 registerh">Generate a meal plan with three meals per day (breakfast, lunch, and dinner)</h2>
-        <form class="theform needs-validation" method="POST" action="/generate_meal">
-           <div class="mb-3">
-                <label  class="form-label">Plan Name:</label>
-                <input type="text" class="form-control custom-input"  placeholder="ex Healthy Week" name="name" required>
-            </div>
-            <div class="mb-3">
-              <label  class="form-label">Time:</label>
-              <select class="form-select" name="time" aria-label="Default select example" required>
-                <option value="day">Day</option>
-                <option value="week">Week</option>
-              </select>
-            </div>
-            <div class="mb-3">
-                <label for="calory" class="form-label">Calories:option</label>
-                <input type="number" class="form-control custom-input" id="calory" placeholder="ex: 1000" name="calories">
-            </div>
-            <div class="mb-3">
-              <label  class="form-label">Diet:</label>
-              <select class="form-select" name="diet" aria-label="Default select example" required>
-                <option value="Gluten Free">Gluten Free</option>
-                <option value="Ketogenic">Ketogenic</option>
-                <option value="Vegetarian">Vegetarian</option>
-                <option value="Lacto-Vegetarian">Lacto-Vegetarian</option>
-                <option value="Ovo-Vegetarian">Ovo-Vegetarian</option>
-                <option value="Vegan">Vegan</option>
-                <option value="Pescetarian">Pescetarian</option>
-                <option value="Paleo">Paleo</option>
-                <option value="Primal">Primal</option>
-                <option value="Low FODMAP">Low FODMAP</option>
-                <option value="Whole30">Whole30</option>
-              </select>
-            </div>
-            <div class="mb-3">
-                <label for="exc" class="form-label">Exclude:option</label>
-                <input type="text" class="form-control custom-input" id="exc" placeholder="ex: shellfish, olives.." name="exclude">
-            </div>
+<section class="auth-wrap">
+    <div class="container" style="max-width: 760px">
+        <div class="text-center mb-4">
+            <span class="eyebrow">Meal Planner</span>
+            <h1 class="section-title mb-2">Generate your meal plan</h1>
+            <p class="lead-muted mb-0">Three meals a day (breakfast, lunch and dinner) tailored to your diet.</p>
+        </div>
 
-            <button type="submit" class="btn btn-custom" name="submit">Generate</button>
-        </form>
+        <div class="auth-card">
+            <div class="form-side">
+                <form method="POST" action="/generate_meal"
+                      data-loading="Cooking up your meal plan…"
+                      data-loading-text="We're picking recipes for you. A weekly plan can take a little while.">
+
+                    <div class="mb-4">
+                        <label for="name" class="form-label">Plan name</label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Healthy Week" maxlength="60" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="form-label d-block">Duration</span>
+                        <div class="option-cards">
+                            <div>
+                                <input type="radio" name="time" id="time-day" value="day" checked>
+                                <label for="time-day">
+                                    <i class="bi bi-sun"></i>
+                                    <span><strong>One day</strong><small>3 meals</small></span>
+                                </label>
+                            </div>
+                            <div>
+                                <input type="radio" name="time" id="time-week" value="week">
+                                <label for="time-week">
+                                    <i class="bi bi-calendar-week"></i>
+                                    <span><strong>Full week</strong><small>21 meals</small></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label for="diet" class="form-label">Diet</label>
+                            <select class="form-select" id="diet" name="diet" required>
+                                <option value="Gluten Free">Gluten Free</option>
+                                <option value="Ketogenic">Ketogenic</option>
+                                <option value="Vegetarian">Vegetarian</option>
+                                <option value="Lacto-Vegetarian">Lacto-Vegetarian</option>
+                                <option value="Ovo-Vegetarian">Ovo-Vegetarian</option>
+                                <option value="Vegan">Vegan</option>
+                                <option value="Pescetarian">Pescetarian</option>
+                                <option value="Paleo">Paleo</option>
+                                <option value="Primal">Primal</option>
+                                <option value="Low FODMAP">Low FODMAP</option>
+                                <option value="Whole30">Whole30</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="calory" class="form-label">Daily calories <span class="text-secondary fw-normal">(optional)</span></label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="calory" name="calories" placeholder="e.g. 2000" min="500" max="10000" step="50">
+                                <span class="input-group-text bg-white" style="border-radius: 0 12px 12px 0">kcal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="exc" class="form-label">Exclude ingredients <span class="text-secondary fw-normal">(optional)</span></label>
+                        <input type="text" class="form-control" id="exc" name="exclude" placeholder="e.g. shellfish, olives">
+                        <div class="form-text">Separate ingredients with commas.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-brand btn-lg w-100" name="submit">
+                        <i class="bi bi-magic me-1"></i> Generate plan
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 </section>
-
-
 
 {% endblock %}

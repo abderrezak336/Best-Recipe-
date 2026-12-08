@@ -1,39 +1,36 @@
 {% extends "base.html" %}
-{% block title %}My Favorite{% endblock %}
-
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
-
-
+{% from '_macros.html' import recipe_card %}
+{% block title %}My Favorites{% endblock %}
 
 {% block content %}
 
-<section id="MyFavorite" class="mt-5">
+<section class="page-header">
     <div class="container">
-        <h2 class="mb-4 registerh border-bottom">My favorite recipes.</h2>
-        <div class="row">
+        <span class="eyebrow">Your collection</span>
+        <h1>Favorite recipes</h1>
+        <p>The dishes you've saved to cook again and again.</p>
+    </div>
+</section>
+
+<section class="pb-4">
+    <div class="container">
+        {% if user_favorites %}
+        <div class="row g-4">
             {% for rec in user_favorites %}
-            <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
-                <a href="{{ url_for('show_recipe', recipe_id=rec['id']) }}">
-                <div class="card" style="width: 18rem;">
-                  <img src="{{ rec['image'] }}" class="card-img-top position-relative d-inline-block" alt="image of recipe" width="300" height="300">
-                <a  type="btn" class="position-absolute top-0 end-0 p-3" style="z-index: 1;" href="{{ url_for('delete_favorite_recipe', recipe_id=rec['recipe_id']) }}">
-                <img src="{{ url_for('static', filename='assets/delete.png') }}" width="32" height="32">
-                </a>
-                  <div class="card-body">
-                    <p class="card-text">{{ rec['title'] }}</p>
-                  </div>
-                </div>
-                </a>
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                {{ recipe_card(rec.recipe_id, rec.title, rec.image,
+                               remove_url=url_for('delete_favorite_recipe', recipe_id=rec.recipe_id)) }}
             </div>
             {% endfor %}
         </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-heart"></i></div>
+            <h3>No favorites yet</h3>
+            <p>Tap the heart on any recipe to save it here for later.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-brand">Discover recipes</a>
+        </div>
+        {% endif %}
     </div>
 </section>
 

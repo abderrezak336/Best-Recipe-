@@ -1,127 +1,203 @@
 {% extends "base.html" %}
-{% block title %}Ingredient{% endblock %}
+{% set info = ingredient_info %}
+{% block title %}{{ info.get('title', 'Recipe') }}{% endblock %}
 
+{% macro minutes(value) -%}
+    {%- if value is not none and value >= 0 -%}{{ value }} min{%- else -%}—{%- endif -%}
+{%- endmacro %}
 
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
-
+{% macro qty(value, places) -%}
+    {%- set r = (value or 0) | round(places) -%}{{ r | int if r == r | int else r }}
+{%- endmacro %}
 
 {% block content %}
 
-
-<section id="RecipeTitle" class="mt-5">
+<!-- Hero -->
+<section class="recipe-hero">
     <div class="container">
-        <div class="row">
-            <div class="col">
-                <div class="position-relative d-inline-block">
-                    <img class="img-fluid rounded-3" src="{{ ingredient_info['image'] }}" width="500px" height="500px">
-                    <form action="{{ url_for('add_to_favorite', recipe_id=ingredient_info['id'], title=ingredient_info['title'], image=ingredient_info['image'] | urlencode) }}" method="POST">
-                        <button type="submit" class="btn btn-outline-danger position-absolute top-0 end-0 m-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-heart" viewBox="0 0 16 16">
-                                <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15"></path>
-                            </svg>
-                        </button>
-                    </form>
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="javascript:history.back()">Recipes</a></li>
+                <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width: 260px">{{ info.get('title') }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <div class="media">
+                    <img src="{{ info.get('image') }}" alt="{{ info.get('title') }}">
+                    <div class="card-action">
+                        {% if current_user.is_authenticated %}
+                        <form action="{{ url_for('add_to_favorite', recipe_id=info['id'], title=info['title'], image=info['image'] | urlencode) }}" method="POST">
+                            <button type="submit" class="btn-icon" title="Save to favorites" aria-label="Save to favorites">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn-icon" title="Log in to save" aria-label="Log in to save to favorites">
+                            <i class="bi bi-heart"></i>
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
 
-            <div class="col">
-                <h2 class="recipeHero fw-bold mb-4">{{ ingredient_info['title'] }}</h2>
-                <ul>
-                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/check.png') }}" width="50" height="50"> Preparation Minutes: {{ ingredient_info['preparationMinutes'] }}</li>
-                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/kitchen.png') }}" width="50" height="50"> Cooking Minutes: {{ ingredient_info['cookingMinutes'] }}</li>
-                    {% if ingredient_info['vegan']%}
-                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/vegan.png') }}" width="50" height="50"> Vegan: Yes</li>
-                    {% else %}
-                    <li class="mb-3"><img src="{{ url_for('static', filename='assets/vegan.png') }}" width="50" height="50"> Vegan: No</li>
-                    {% endif%}
-                </ul>
+            <div class="col-lg-6">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% if info.get('vegan') %}<span class="chip green"><i class="bi bi-leaf"></i> Vegan</span>{% endif %}
+                    {% if info.get('vegetarian') and not info.get('vegan') %}<span class="chip green"><i class="bi bi-flower1"></i> Vegetarian</span>{% endif %}
+                    {% if info.get('glutenFree') %}<span class="chip">Gluten free</span>{% endif %}
+                    {% if info.get('dairyFree') %}<span class="chip">Dairy free</span>{% endif %}
+                    {% for t in (info.get('dishTypes') or [])[:2] %}<span class="chip brand text-capitalize">{{ t }}</span>{% endfor %}
+                </div>
+
+                <h1 class="mb-4">{{ info.get('title') }}</h1>
+
+                <div class="stat-grid mb-4">
+                    <div class="stat">
+                        <i class="bi bi-stopwatch"></i>
+                        <div class="value">{{ minutes(info.get('preparationMinutes')) }}</div>
+                        <div class="label">Prep</div>
+                    </div>
+                    <div class="stat">
+                        <i class="bi bi-fire"></i>
+                        <div class="value">{{ minutes(info.get('cookingMinutes')) }}</div>
+                        <div class="label">Cook</div>
+                    </div>
+                    <div class="stat">
+                        <i class="bi bi-clock"></i>
+                        <div class="value">{{ minutes(info.get('readyInMinutes')) }}</div>
+                        <div class="label">Total</div>
+                    </div>
+                    <div class="stat">
+                        <i class="bi bi-people"></i>
+                        <div class="value">{{ info.get('servings') or '—' }}</div>
+                        <div class="label">Servings</div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#instructions" class="btn btn-brand"><i class="bi bi-journal-text me-1"></i> Start cooking</a>
+                    {% if info.get('sourceUrl') %}
+                    <a href="{{ info.get('sourceUrl') }}" target="_blank" rel="noopener" class="btn btn-ghost">
+                        Original source <i class="bi bi-box-arrow-up-right ms-1 small"></i>
+                    </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-
-
-<section id="ExplainDish" class="rounded-5">
-    <div class="px-4 py-5 my-5 text-center">
-    <img class="d-block mx-auto mb-4" src="{{ url_for('static', filename='assets/instructions.png') }}" alt="" width="72" height="72">
-    <div class="col-lg-6 mx-auto">
-      <p class="lead mb-4 explainp">{{ ingredient_info['instructions'] | safe }}</p>
-    </div>
-  </div>
-</section>
-
-
-
-
-
-
-
-<section id="IngredientTable">
-  <div class="container">
-    <div class="row">
-      <h2 class="fw-bold display-5 mb-5 border-bottom">Ingredient Table</h2>
-      <div class="col">
-          <table class="table">
-          <thead class="table-hover">
-             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Detail</th>
-              <th scope="col">Consistency</th>
-              <th scope="col">Measures</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in ingredient_info['extendedIngredients'] %}
-            <tr>
-              <td>{{ item['name'] }}</td>
-              <td>{{ item['original'] }}</td>
-              <td>{{ item['consistency'] }}</td>
-              <td>
-                  <table class="table">
-                      <thead>
-                      <tr>
-                          <th scope="col">Metric</th>
-                          <th scope="col">Us</th>
-                      </tr>
-                      </thead>
-                      <tbody>
-                      <tr>
-                          <td>{{ item['measures']['metric']['amount'] }} {{ item['measures']['metric']['unitShort'] }}</td>
-                          <td>{{ item['measures']['us']['amount'] }} {{ item['measures']['us']['unitShort'] }}</td>
-                      </tr>
-
-                      </tbody>
-                  </table>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-          </table>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<section id="Summary">
+<!-- Body -->
+<section class="section-sm">
     <div class="container">
-        <h2 class="fw-bold display-5 mb-5 border-bottom">Summary</h2>
-        <div class="row">
-            <div class="col">
-                <p>{{ ingredient_info['summary'] | safe }}</p>
+        <div class="row g-4">
+            <!-- Ingredients -->
+            <div class="col-lg-4 order-lg-2">
+                <div class="panel sticky-aside">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="panel-title mb-0"><i class="bi bi-basket"></i> Ingredients</h2>
+                        <div class="unit-toggle" role="group" aria-label="Measurement units">
+                            <button type="button" class="active" data-unit="metric">Metric</button>
+                            <button type="button" data-unit="us">US</button>
+                        </div>
+                    </div>
+                    <ul class="ingredient-list" id="ingredientList">
+                        {% for item in info.get('extendedIngredients') or [] %}
+                        <li>
+                            <span class="name">
+                                {{ item['name'] }}
+                                {% if item.get('consistency') %}<span class="detail">{{ item['consistency'] | lower }}</span>{% endif %}
+                            </span>
+                            <span class="amount metric">{{ qty(item['measures']['metric']['amount'], 1) }} {{ item['measures']['metric']['unitShort'] }}</span>
+                            <span class="amount us">{{ qty(item['measures']['us']['amount'], 2) }} {{ item['measures']['us']['unitShort'] }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Instructions & summary -->
+            <div class="col-lg-8 order-lg-1 d-flex flex-column gap-4">
+                <div class="panel" id="instructions">
+                    <h2 class="panel-title"><i class="bi bi-list-ol"></i> Instructions</h2>
+                    <div class="prose">
+                        {% if info.get('instructions') %}
+                            {{ info.get('instructions') | safe }}
+                        {% else %}
+                            <p class="text-secondary mb-0">No instructions are available for this recipe yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if info.get('summary') %}
+                <div class="panel">
+                    <h2 class="panel-title"><i class="bi bi-info-circle"></i> About this dish</h2>
+                    <div class="prose">{{ info.get('summary') | safe }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Comments -->
+                <div class="panel" id="comments">
+                    <h2 class="panel-title">
+                        <i class="bi bi-chat-left-text"></i> Comments
+                        <span class="chip ms-1">{{ comments | length }}</span>
+                    </h2>
+
+                    {% for com in comments %}
+                    <div class="comment">
+                        <span class="avatar flex-shrink-0">{{ com['username'][:1] }}</span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="who">{{ com['username'] }}</span>
+                                {% if current_user.is_authenticated and current_user.id == com['user_id'] %}
+                                <a class="delete-link"
+                                   href="{{ url_for('delete_comment', comment_id=com['comment_id'], user_id=com['user_id'], recipe_id=info['id']) }}"
+                                   onclick="return confirm('Delete this comment?')">
+                                    <i class="bi bi-trash3"></i> Delete
+                                </a>
+                                {% endif %}
+                            </div>
+                            <p>{{ com['comment'] }}</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-secondary">No comments yet. Be the first to share your thoughts!</p>
+                    {% endfor %}
+
+                    <div class="mt-4">
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('add_comment', recipe_id=info['id']) }}">
+                            <label for="comment" class="form-label">Leave a comment</label>
+                            <textarea class="form-control mb-3" id="comment" name="comment" rows="3"
+                                      placeholder="How did it turn out? Any tips?" required></textarea>
+                            <button type="submit" class="btn btn-brand" name="submit">Post comment</button>
+                        </form>
+                        {% else %}
+                        <div class="bg-brand-soft rounded-3 p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span>Log in to join the conversation.</span>
+                            <a href="{{ url_for('login') }}" class="btn btn-brand btn-sm">Log in</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
+{% endblock %}
 
-
-
+{% block scripts %}
+<script>
+    // Metric / US toggle
+    document.querySelectorAll('.unit-toggle button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.unit-toggle button').forEach((b) => b.classList.toggle('active', b === btn));
+            document.getElementById('ingredientList').classList.toggle('show-us', btn.dataset.unit === 'us');
+        });
+    });
+</script>
 {% endblock %}

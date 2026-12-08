@@ -1,105 +1,136 @@
 {% extends 'base.html' %}
-{% block title %}Home{% endblock %}
-
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles.css') }}"
-    />
-
-{% endblock %}
-
+{% from '_macros.html' import search_form %}
+{% block title %}Discover recipes from around the world{% endblock %}
 
 {% block content %}
 
-<section id="Heros">
-    <div class="px-4 py-5 my-5 text-center">
-    <div class="col-lg-6 mx-auto">
-      <h1 id="thehero" class="fw-bold mb-4">Explore, Cook, and Savor the Flavors of the World! 🍴 Find Your Next Favorite Recipe Today!</h1>
-
-      <form class="mt-5" method="post" action="/">
-        <div class="form-group">
-                <input type="search" class="form-control custom-input" placeholder="Search..." aria-label="Search" name="search">
-            </div>
-      </form>
-    </div>
-  </div>
-
-</section>
-
-
-
- <section id="Subhero">
-     <div class="container">
-         <div class="row">
-             <div class="col-lg-6 col-sm-12">
-                 <img src="{{ url_for('static', filename='assets/as1.png') }}" width="400" height="400">
-             </div>
-             <div class="col" style="margin-top: 150px; margin-right: 50px">
-                 <h2 class="fw-bold display-5"> World Cuisine Inspired</h2>
-                 <h3>Global Plate, Explore Recipes</h3>
-                 <h3>from Every Corner of the Globe.</h3>
-             </div>
-
-         </div>
-         <div class="row mt-3">
-             <div class="col-lg-6 col-sm-12" style="margin-top: 150px; margin-right: 50px">
-                 <h2 class="fw-bold display-5"> Healthy Eating</h2>
-                 <h3>Clean & Tasty, Healthy Recipes That</h3>
-                 <h3>Don’t Compromise on Flavor.</h3>
-             </div>
-             <div class="col">
-                 <img src="{{ url_for('static', filename='assets/as2.png') }}" width="400" height="400">
-             </div>
-
-         </div>
-
-     </div>
- </section>
-
-
-<section id="Features">
+<!-- Hero -->
+<section class="hero text-center">
     <div class="container">
-         <h2 class="fw-bold display-5 mb-5 border-bottom">Features</h2>
-        <div class="row">
-            <div class="col-lg-6 col-sm-12">
-                <img src="{{ url_for('static', filename='assets/nutrition-plan.png') }}" width="176" height="176">
-                <h2>Meal Planning</h2>
-                <ul>
-                    <li>Meal Plan Week, Day</li>
-                    <li>Shopping List </li>
-                </ul>
+        <span class="eyebrow">Over 5,000 recipes · Free meal planner</span>
+        <h1>Explore, cook &amp; savor the <em>flavors</em> of the world</h1>
+        <p class="lead-muted">Find your next favorite dish, plan a full week of meals in seconds and keep every recipe you love in one place.</p>
+
+        {{ search_form() }}
+
+        <div class="quick-tags" id="quickTags">
+            <span class="text-secondary small align-self-center me-1">Popular:</span>
+            <button type="button">Pasta</button>
+            <button type="button">Pizza</button>
+            <button type="button">Risotto</button>
+            <button type="button">Lasagna</button>
+            <button type="button">Tiramisu</button>
+        </div>
+    </div>
+</section>
+
+<!-- Showcase -->
+<section class="section">
+    <div class="container">
+        <div class="row align-items-center g-5 mb-5 fade-up">
+            <div class="col-lg-6 text-center">
+                <img class="showcase-img" src="{{ url_for('static', filename='assets/as1.png') }}" alt="Chef cooking illustration">
             </div>
-            <div class="col-lg-6 col-sm-12">
-                <img src="{{ url_for('static', filename='assets/menu.png') }}" width="176" height="176">
-                <h2>Ingredients</h2>
-                <ul>
-                    <li>Search Ingredients</li>
-                    <li>Equipment list</li>
+            <div class="col-lg-6">
+                <span class="eyebrow">World cuisine</span>
+                <h2 class="section-title">A global plate, right in your kitchen</h2>
+                <p class="lead-muted">Explore recipes from every corner of the globe, complete with step-by-step instructions, ingredient lists and cooking times.</p>
+                <ul class="check-list">
+                    <li><i class="bi bi-check-circle-fill"></i> Clear, step-by-step instructions</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Metric &amp; US measurements</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Prep and cooking times at a glance</li>
                 </ul>
             </div>
         </div>
-        <div class="row">
-            <div class="col-lg-6 col-sm-12">
-                <img src="{{ url_for('static', filename='assets/natural.png') }}" width="176" height="176">
-                <h2>Menu Items</h2>
-                <ul>
-                    <li>+115000 Menu Items</li>
-                </ul>
+
+        <div class="row align-items-center g-5 flex-lg-row-reverse fade-up">
+            <div class="col-lg-6 text-center">
+                <img class="showcase-img" src="{{ url_for('static', filename='assets/as2.png') }}" alt="Healthy food illustration">
             </div>
-            <div class="col-lg-6 col-sm-12">
-                <img src="{{ url_for('static', filename='assets/tray.png') }}" width="176" height="176">
-                <h2>Restaurants</h2>
-                <ul>
-                    <li>+1000 Restaurants</li>
-                    <li>Cuisine</li>
-                    <li>Budget</li>
-                </ul>
+            <div class="col-lg-6">
+                <span class="eyebrow">Healthy eating</span>
+                <h2 class="section-title">Clean &amp; tasty, with no compromise on flavor</h2>
+                <p class="lead-muted">Generate a daily or weekly plan that fits your diet, whether that's vegan, keto, paleo or gluten-free, and your calorie goal.</p>
+                <a href="{{ url_for('generate_meal') }}" class="btn btn-brand mt-3">Create a meal plan <i class="bi bi-arrow-right ms-1"></i></a>
             </div>
         </div>
     </div>
 </section>
 
+<!-- Features -->
+<section class="section pt-0" id="features">
+    <div class="container">
+        <div class="text-center mb-5 fade-up">
+            <span class="eyebrow">Features</span>
+            <h2 class="section-title">Everything you need to cook better</h2>
+            <p class="lead-muted mx-auto" style="max-width: 560px">Powerful tools that take you from "what's for dinner?" to a full plate.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <img src="{{ url_for('static', filename='assets/nutrition-plan.png') }}" alt="">
+                    <h3>Meal Planning</h3>
+                    <p>Generate daily or weekly plans with breakfast, lunch and dinner tailored to your diet.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <img src="{{ url_for('static', filename='assets/menu.png') }}" alt="">
+                    <h3>Ingredients</h3>
+                    <p>Detailed ingredient lists with metric and US measurements for every recipe.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <img src="{{ url_for('static', filename='assets/natural.png') }}" alt="">
+                    <h3>Menu Items</h3>
+                    <p>Browse over 115,000 menu items to find inspiration for any occasion.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <img src="{{ url_for('static', filename='assets/tray.png') }}" alt="">
+                    <h3>Favorites</h3>
+                    <p>Save the dishes you love and come back to them, and share your thoughts in the comments.</p>
+                </div>
+            </div>
+        </div>
 
+        <div class="stat-band text-center mt-5 fade-up">
+            <div class="row g-4">
+                <div class="col-6 col-md-3"><div class="stat-num">5k+</div><div class="stat-label">Recipes</div></div>
+                <div class="col-6 col-md-3"><div class="stat-num">115k+</div><div class="stat-label">Menu items</div></div>
+                <div class="col-6 col-md-3"><div class="stat-num">11</div><div class="stat-label">Diet types</div></div>
+                <div class="col-6 col-md-3"><div class="stat-num">7-day</div><div class="stat-label">Meal plans</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+{% if not current_user.is_authenticated %}
+<section class="pb-2">
+    <div class="container">
+        <div class="cta-card text-center fade-up">
+            <h2 class="section-title mb-3">Start planning your meals today</h2>
+            <p class="mx-auto mb-4" style="max-width: 520px">Create a free account to generate meal plans, save favorites and join the conversation.</p>
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">Create free account</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Popular tags fill the search box and submit
+    document.querySelectorAll('#quickTags button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const form = document.querySelector('.hero .search-bar');
+            form.querySelector('input').value = btn.textContent;
+            form.submit();
+        });
+    });
+</script>
 {% endblock %}

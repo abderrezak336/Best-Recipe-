@@ -1,40 +1,51 @@
 {% extends "base.html" %}
-{% block title %}My MealPlans{% endblock %}
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
-
+{% set first = plan[0][0] %}
+{% block title %}{{ first.name }}{% endblock %}
 
 {% block content %}
 
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('show_plans') }}">My plans</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ first.name }}</li>
+            </ol>
+        </nav>
+        <h1>{{ first.name }}</h1>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="chip brand"><i class="bi bi-egg-fried"></i> {{ first.diet_name }}</span>
+            <span class="chip"><i class="bi bi-calendar3"></i> {{ plan | length }} day{{ '' if plan | length == 1 else 's' }}</span>
+            <span class="chip"><i class="bi bi-journal-bookmark"></i> {{ plan | map('length') | sum }} meals</span>
+        </div>
+    </div>
+</section>
 
-<div class="container px-4 py-5">
-    <h2 class="mb-4 registerh border-bottom">{{ plan[0][0].name}}/{{ plan[0][0].diet_name }}</h2>
-    <div class="row row-cols-1 row-cols-lg-3 align-items-stretch g-4 py-5">
-      {% for c in plan %}
-        <div class="col-lg-3 col-md-6 col-sm-12 plan_col mb-5 pt-5 pb-5 me-5 rounded-4">
-            <h3 class="fw-bold display-5 text-center day-header">Day {{ loop.index }}</h3>
-            {% for p in c %}
-                <h3 class="day-header">{{ p[4] }}</h3>  <!-- Recipe.type -->
-                <a href="{{ url_for('show_recipe', recipe_id=p[3]) }}">
-                <div class="card" style="width: 100%;">
-                  <img src="{{ p[6] }}" class="card-img-top" alt="recipe food image">  <!-- Recipe.image -->
-                      <p class="card-text">{{ p[5] }}</p>  <!-- Recipe.title -->
-                  <div class="card-body">
-                  </div>
+<section class="pb-4">
+    <div class="container">
+        <div class="row g-4">
+            {% for day in plan %}
+            <div class="{% if plan | length == 1 %}col-lg-6{% else %}col-md-6 col-xl-4{% endif %}">
+                <div class="day-card">
+                    <div class="day-head">
+                        <h3>Day {{ loop.index }}</h3>
+                        <span class="text-secondary small">{{ day | length }} meals</span>
+                    </div>
+                    {% for p in day %}
+                    <a class="meal-row" href="{{ url_for('show_recipe', recipe_id=p.recipe_id) }}">
+                        <img src="{{ p.image }}" alt="" loading="lazy">
+                        <div>
+                            <div class="type">{{ p.type }}</div>
+                            <div class="name">{{ p.title }}</div>
+                        </div>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    {% endfor %}
                 </div>
-                </a>
+            </div>
             {% endfor %}
         </div>
-      {% endfor %}
     </div>
-</div>
-
-
+</section>
 
 {% endblock %}

@@ -7,14 +7,21 @@ from flask import jsonify, render_template, request, redirect, flash
 from food import Food
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
+import os
 import random
+import secrets
 from urllib.parse import unquote
 
 
 
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6l'
+# The secret key signs session cookies: keep it out of source control.
+# Set the SECRET_KEY environment variable (like FW_API_KEY). Without it, a random
+# key is generated, which works but logs everyone out each time the app restarts.
+app.config['SECRET_KEY'] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+if not os.environ.get("SECRET_KEY"):
+    app.logger.warning("SECRET_KEY is not set; using a temporary random key.")
 
 
 #Connect to Database
@@ -42,6 +49,7 @@ class User(UserMixin, db.Model):
 
     user_back = relationship("Plan", back_populates='plan_back')
     user_back2 = relationship("Favorite", back_populates='favorite_back')
+    user_back3 = relationship("Comment", back_populates="comment_back")
 
 # Association table
 recipe_plan = db.Table('recipe_plan',
@@ -69,6 +77,7 @@ class Recipe(db.Model):
     title = db.Column(db.String(200))
 
     recipe_back = relationship("Plan",secondary=recipe_plan, back_populates='plan_back2')
+    recipe_back2 = relationship("Comment", back_populates="comment_back2")
 
 
 class Favorite(db.Model):
@@ -83,6 +92,20 @@ class Favorite(db.Model):
     favorite_back = relationship("User", back_populates='user_back2')
 
 
+class Comment(db.Model):
+    __tablename__ = "comment"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    user_comment = db.Column(db.Text, nullable=False)
+
+    recipe_id = db.Column(db.Integer, db.ForeignKey("recipe.id"))
+
+    comment_back = relationship('User', back_populates='user_back3')
+    comment_back2 = relationship("Recipe", back_populates="recipe_back2")
+
+
+
+
 with app.app_context():
     db.create_all()
 
@@ -90,6 +113,8 @@ with app.app_context():
 
 login_manager = LoginManager()
 login_manager.init_app(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Please log in to continue."
 
 
 
@@ -101,13 +126,35 @@ def load_user(user_id):
 def home():
     if request.method == "POST":
         query = request.form["search"]
-        return render_template("recipe.html", all_recipe=food.get_recipe(query)["results"])
+        return render_template("recipe.html", all_recipe=food.get_recipe(query).get("results", []), query=query)
     return render_template("index.html")
 
 @app.route('/ingredient/<int:recipe_id>', methods=["GET", "POST"])
 def show_recipe(recipe_id):
-    print(recipe_id)
-    return render_template("ingredient.html", ingredient_info=food.get_ingredient(recipe_id))
+    comments = (
+        db.session.query(User.username, Recipe.id.label("recipe_id"), Comment.user_comment, Comment.id, User.id)
+        .join(Comment, User.id == Comment.user_id)  # Join User with Comment
+        .join(Recipe, Comment.recipe_id == Recipe.id)  # Join Comment with Recipe
+        .filter(Comment.recipe_id == get_table_recipe_id(recipe_id))  # Filter comments by recipe_id
+        .all()
+    )
+
+    # Convert results into a list of dictionaries for easier handling
+    comment_list = [
+        {"username": username, "recipe_id": recipe_id, "comment": user_comment, "comment_id": comment_id, "user_id": user_id}
+        for username, recipe_id, user_comment, comment_id, user_id in comments
+    ]
+
+    return render_template("ingredient.html",
+                           ingredient_info=food.get_ingredient(recipe_id),
+                           comments=comment_list)
+
+def get_table_recipe_id(recipe_id):
+    try:
+        result = db.session.execute(db.select(Recipe).where(Recipe.recipe_id == recipe_id)).scalar()
+        return int(result.id)
+    except AttributeError:
+        pass
 
 
 def add_recipe_plan(plan_id, recipe_id):
@@ -206,7 +253,8 @@ def generate_meal():
                     db.session.add(new_recipe)
                     db.session.commit()
                     add_recipe_plan(new_plan.id, new_recipe.id)
-            return render_template("index.html")
+            flash(f"Your meal plan \"{new_plan.name}\" is ready!", "success")
+            return redirect(url_for("show_plan", plan_id=new_plan.id))
 
 
         return render_template("add_meal.html")
@@ -215,7 +263,7 @@ def generate_meal():
 @app.route("/show_plans")
 @login_required
 def show_plans():
-    user_plans = db.session.execute(db.select(Plan).where(Plan.user_id == current_user.id)).scalars()
+    user_plans = db.session.execute(db.select(Plan).where(Plan.user_id == current_user.id)).scalars().all()
     return render_template("show_plans.html", plans=user_plans, name=random.choice(plans_name))
 
 
@@ -253,8 +301,10 @@ def show_plan(plan_id):
 @app.route("/delete_plan/<int:plan_id>")
 @login_required
 def delete_plan(plan_id):
-    # Fetch the plan to delete
+    # Fetch the plan to delete; only its owner may delete it
     plan_to_delete = db.get_or_404(Plan, plan_id)
+    if plan_to_delete.user_id != current_user.id:
+        abort(403)
 
     # Step 1: Delete associated records from the recipe_plan table
     db.session.execute(recipe_plan.delete().where(recipe_plan.c.plan_id == plan_id))
@@ -270,7 +320,21 @@ def delete_plan(plan_id):
     # Commit the changes
     db.session.commit()
 
+    flash(f"\"{plan_to_delete.name}\" was deleted.", "success")
     return redirect(url_for("show_plans"))
+
+
+@app.route("/delete_comment/<int:comment_id>/<int:user_id>/<int:recipe_id>", methods=["GET", "POST"])
+@login_required
+def delete_comment(comment_id, user_id, recipe_id):
+    comment_to_delete = db.get_or_404(Comment, comment_id)
+    # Only the author may delete a comment (the user_id in the URL is not trusted)
+    if comment_to_delete.user_id != current_user.id:
+        abort(403)
+    db.session.delete(comment_to_delete)
+    db.session.commit()
+    return redirect(url_for("show_recipe", recipe_id=recipe_id))
+
 
 @app.route("/add_to_favorite/<int:recipe_id>/<string:title>/<path:image>", methods=["POST", "GET"])
 @login_required
@@ -285,7 +349,7 @@ def add_to_favorite(recipe_id, title, image):
 @app.route("/show_favorite")
 @login_required
 def show_favorite():
-    result = db.session.execute(db.select(Favorite).where(Favorite.user_id == current_user.id)).scalars()
+    result = db.session.execute(db.select(Favorite).where(Favorite.user_id == current_user.id)).scalars().all()
     return render_template("add_to_favorite.html", user_favorites=result)
 
 
@@ -293,15 +357,31 @@ def show_favorite():
 @login_required
 def delete_favorite_recipe(recipe_id):
     try:
-        db.session.execute(Favorite.__table__.delete().where(Favorite.recipe_id == recipe_id))
+        # Only remove the recipe from the current user's favorites
+        db.session.execute(
+            Favorite.__table__.delete().where(
+                Favorite.recipe_id == recipe_id,
+                Favorite.user_id == current_user.id,
+            )
+        )
         db.session.commit()
-        flash("Recipe successfully removed from favorites", "success")  # Optional
+        flash("Recipe removed from your favorites.", "success")
     except Exception as e:
         db.session.rollback()
-        flash(f"Error deleting recipe: {e}", "danger")  # Optional
+        app.logger.exception("Could not delete favorite %s: %s", recipe_id, e)
+        flash("Something went wrong while removing that recipe. Please try again.", "danger")
     return redirect(url_for("show_favorite"))
 
-
+@app.route("/add_comment/<int:recipe_id>", methods=["POST", "GET"])
+@login_required
+def add_comment(recipe_id):
+    requested_recipe = db.session.execute(db.select(Recipe).where(Recipe.recipe_id == recipe_id)).scalars().first()
+    if request.method == "POST":
+        data = request.form
+        new_comment = Comment(user_comment=data["comment"], comment_back=current_user, comment_back2=requested_recipe)
+        db.session.add(new_comment)
+        db.session.commit()
+        return redirect(url_for("show_recipe", recipe_id=recipe_id))
 
 
 

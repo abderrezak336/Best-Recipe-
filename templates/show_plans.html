@@ -1,105 +1,72 @@
 {% extends "base.html" %}
-{% block title %}My MealPlans{% endblock %}
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
-
+{% block title %}My Meal Plans{% endblock %}
 
 {% block content %}
+{% set covers = ['plan-photo.jpg', 'plan-photo2.jpg', 'plan-photo3.jpg'] %}
 
-
-
-
-
-
-
-
-<div class="container px-4 py-5">
-    <h2 class="mb-4 registerh border-bottom">My Meal-Planning List</h2>
-    <div class="row row-cols-1 row-cols-lg-3 align-items-stretch g-4 py-5">
-        {% for c in plans%}
-        <!-- Modal -->
-        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-          <div class="modal-dialog">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h1 class="modal-title fs-5 registerh" id="exampleModalLabel">Delete Meal-Plan</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                Are you certain you want to delete {{ c.name }} meal-plan ?
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <a href="{{ url_for('delete_plan', plan_id=c.id) }}" class="btn btn-danger">Delete</a>
-              </div>
-            </div>
-          </div>
+<section class="page-header">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+            <span class="eyebrow">Meal planning</span>
+            <h1>My meal plans</h1>
+            <p>All the plans you've generated, ready when you are.</p>
         </div>
-
-
-
-
-        <div class="col-lg-3 col-md-6 col-sm-12">
-            <a href="{{ url_for('show_plan', plan_id=c.id) }}">
-            <div class="card card-cover h-100 overflow-hidden text-bg-dark rounded-4 shadow-lg" style="background-image: url('../static/assets/{{ name }}'); background-size: 100% auto;">
-              <div class="d-flex flex-column h-100 p-5 pb-3 text-white text-shadow-1">
-                <h3 class="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold">{{ c.name }}/{{ c.diet_name }}</h3>
-                  <ul class="d-flex list-unstyled mt-auto">
-              <li class="me-auto">
-                <a  type="btn" class="position-absolute top-0 end-0 p-3" style="z-index: 1;" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                <img src="{{ url_for('static', filename='assets/delete.png') }}" width="32" height="32">
-                </a>
-              </li>
-            </ul>
-              </div>
-            </div>
-            </a>
-          </div>
-        {% endfor %}
-    </div>
-  </div>
-
-
-
-
-
-
-
-
-
-
-
-<!--
-<section id="List">
-    <div class="container">
-        <button class="btn btn-custom" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">Show Meal-Plans</button>
-        <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
-          <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="offcanvasScrollingLabel">Offcanvas with body scrolling</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-          </div>
-          <div class="offcanvas-body">
-            <p>Try scrolling the rest of the page to see this option in action.</p>
-          </div>
-        </div>
+        <a href="{{ url_for('generate_meal') }}" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i> New plan</a>
     </div>
 </section>
--->
 
+<section class="pb-4">
+    <div class="container">
+        {% if plans %}
+        <div class="row g-4">
+            {% for c in plans %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="plan-card" style="background-image: url('{{ url_for('static', filename='assets/' ~ covers[loop.index0 % covers | length]) }}')">
+                    <div class="card-action">
+                        <button type="button" class="btn-icon danger" data-bs-toggle="modal" data-bs-target="#deletePlan{{ c.id }}"
+                                title="Delete plan" aria-label="Delete {{ c.name }}">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                    <div class="content">
+                        <h3><a href="{{ url_for('show_plan', plan_id=c.id) }}" class="stretched-link text-white">{{ c.name }}</a></h3>
+                        <span class="chip"><i class="bi bi-egg-fried"></i> {{ c.diet_name }}</span>
+                    </div>
+                </div>
+            </div>
 
+            {% endfor %}
+        </div>
 
-
-
-
-
-
-
-
+        {% for c in plans %}
+        <!-- Delete confirmation -->
+            <div class="modal fade" id="deletePlan{{ c.id }}" tabindex="-1" aria-labelledby="deletePlanLabel{{ c.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 rounded-4 p-2">
+                        <div class="modal-body text-center p-4">
+                            <div class="empty-state p-0 border-0 bg-transparent">
+                                <div class="icon"><i class="bi bi-trash3"></i></div>
+                            </div>
+                            <h2 class="h4" id="deletePlanLabel{{ c.id }}">Delete “{{ c.name }}”?</h2>
+                            <p class="text-secondary mb-4">This meal plan and its recipes will be removed. This can't be undone.</p>
+                            <div class="d-flex gap-2 justify-content-center">
+                                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                                <a href="{{ url_for('delete_plan', plan_id=c.id) }}" class="btn btn-danger">Delete plan</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-calendar-week"></i></div>
+            <h3>No meal plans yet</h3>
+            <p>Generate a daily or weekly plan tailored to your diet in just a few clicks.</p>
+            <a href="{{ url_for('generate_meal') }}" class="btn btn-brand">Create your first plan</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
 
 {% endblock %}

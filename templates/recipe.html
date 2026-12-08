@@ -1,38 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Recipes{% endblock %}
-
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
-
+{% from '_macros.html' import recipe_card, search_form %}
+{% block title %}{% if query %}“{{ query }}” recipes{% else %}Recipes{% endif %}{% endblock %}
 
 {% block content %}
 
-
-<section id="Result" class="mt-5">
+<section class="page-header">
     <div class="container">
-        <div class="row">
-            {% for rec in all_recipe %}
-            <div class="col-lg-3 col-md-6 col-sm-12 mb-3">
-                <a href="{{ url_for('show_recipe', recipe_id=rec['id']) }}">
-                <div class="card" style="width: 18rem;">
-                  <img src="{{ rec['image'] }}" class="card-img-top" alt="image of recipe" width="300" height="300">
-                  <div class="card-body">
-                    <p class="card-text">{{ rec['title'] }}</p>
-                  </div>
-                </div>
-                </a>
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4">
+            <div>
+                <span class="eyebrow">Search results</span>
+                <h1>{% if query %}Recipes for “{{ query }}”{% else %}Recipes{% endif %}</h1>
+                <p>{{ all_recipe | length }} recipe{{ '' if all_recipe | length == 1 else 's' }} found</p>
             </div>
-            {% endfor %}
+            {{ search_form(query or '', compact=True) }}
         </div>
     </div>
 </section>
 
-
+<section class="pb-4">
+    <div class="container">
+        {% if all_recipe %}
+        <div class="row g-4">
+            {% for rec in all_recipe %}
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                {{ recipe_card(rec['id'], rec['title'], rec['image']) }}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon"><i class="bi bi-search"></i></div>
+            <h3>No recipes found</h3>
+            <p>We couldn't find anything matching your search. Try a different dish or ingredient.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-brand">Back to home</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
 
 {% endblock %}

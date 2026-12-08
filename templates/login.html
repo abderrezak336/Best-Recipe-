@@ -1,42 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
-
-
-{% block styles %}
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/styles2.css') }}"
-    />
-
-{% endblock %}
+{% block title %}Log in{% endblock %}
 
 {% block content %}
 
+<section class="auth-wrap">
+    <div class="container" style="max-width: 980px">
+        <div class="auth-card row g-0">
+            <div class="col-md-6 form-side">
+                <span class="eyebrow">Welcome back</span>
+                <h1 class="mb-2">Log in to your account</h1>
+                <p class="text-secondary mb-4">Pick up where you left off with your plans and favorites.</p>
 
-<section id="Login">
-     <div class="container mt-5 divform">
-        <h2 class="mb-4 registerh">Login.</h2>
-         {% with messages = get_flashed_messages() %}
-        {% if messages %}
-        {% for message in messages %}
-        <p class="flash">{{message}}</p>
-        {% endfor %}
-        {% endif %}
-        {% endwith %}
-        <form class="theform needs-validation" method="POST" action="/login">
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" class="form-control custom-input" id="email" placeholder="Enter your email" name="email">
+                <form method="POST" action="/login">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <div class="input-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" autocomplete="email" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-icon">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100 btn-lg" name="submit">Log in</button>
+                </form>
+
+                <p class="text-center text-secondary mt-4 mb-0">
+                    New to Best Recipe? <a href="{{ url_for('register') }}" class="fw-semibold">Create an account</a>
+                </p>
             </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" class="form-control custom-input" id="password" placeholder="Enter your password" name="password">
+            <div class="col-md-6 art-side d-none d-md-flex">
+                <img src="{{ url_for('static', filename='assets/as1.png') }}" alt="">
+                <h2 class="h4 mt-4 mb-2">Cook something wonderful</h2>
+                <p class="text-secondary mb-0">Thousands of recipes and personalised meal plans are waiting for you.</p>
             </div>
-            <button type="submit" class="btn btn-custom" name="submit">Submit</button>
-        </form>
+        </div>
     </div>
 </section>
-
-
 
 {% endblock %}

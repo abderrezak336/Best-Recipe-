@@ -1,0 +1,28 @@
+{% macro recipe_card(recipe_id, title, image, remove_url=None) %}
+<article class="recipe-card">
+    <div class="thumb">
+        <img src="{{ image }}" alt="{{ title }}" loading="lazy">
+    </div>
+    {% if remove_url %}
+    <div class="card-action">
+        <a href="{{ remove_url }}" class="btn-icon danger" title="Remove from favorites" aria-label="Remove {{ title }} from favorites">
+            <i class="bi bi-trash3"></i>
+        </a>
+    </div>
+    {% endif %}
+    <div class="body">
+        <h3 class="title">
+            <a href="{{ url_for('show_recipe', recipe_id=recipe_id) }}" class="stretched-link text-reset">{{ title }}</a>
+        </h3>
+        <span class="meta">View recipe <i class="bi bi-arrow-right"></i></span>
+    </div>
+</article>
+{% endmacro %}
+
+{% macro search_form(value='', compact=False) %}
+<form method="post" action="{{ url_for('home') }}" class="search-bar {% if compact %}compact{% endif %}" role="search">
+    <i class="bi bi-search"></i>
+    <input type="search" name="search" value="{{ value }}" placeholder="Search pasta, risotto, tiramisu…" aria-label="Search recipes" required>
+    <button type="submit" class="btn btn-brand">Search</button>
+</form>
+{% endmacro %}
